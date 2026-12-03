@@ -32,7 +32,7 @@ The timetable is downloaded **once on startup**, after Wi-Fi connection and Kore
 
 ### Editing `schedule.json`
 
-The `weekly` object maps weekday keys `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, and `sat` to lessons with `start`, `end`, and `type` (`SPP`, `BQP`, `SPE`). Times use 24-hour `HH:MM`. Days with no lessons have an empty array.
+The `weekly` object maps weekday keys `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, and `sat` to lessons with `start`, `end`, and `type` (`SPP`, `BQP`, `SPE`, or `TBD` for a class whose type is not yet confirmed). Times use 24-hour `HH:MM`. Days with no lessons have an empty array.
 
 The optional-by-content, but structurally required, `overrides` object supports per-date replacements. Entries must list **all lessons for that date**, or `[]` for a day off:
 
@@ -49,6 +49,9 @@ Modify and commit `schedule.json` in GitHub, then **restart ESP32** to fetch the
 - `STATUS` – Wi-Fi and schedule status
 - `SIM 2 15:25` – simulate Tuesday 15:25
 - `SIM 4 16:55` – simulate Thursday 16:55
+- `SIMDATE 2026-12-04 13:55` – simulate Friday Dec 4, 13:55, applying that date's override
+- `SIMDATE 2026-12-04 14:05` – display the extra 14:00–15:20 lesson
+- `SIMDATE 2026-12-04 15:15` – test the 10-minute end warning
 - `COLORS` – LCD color test
 - `AUTO` – return to actual Korean time
 - `HELP` – command list
