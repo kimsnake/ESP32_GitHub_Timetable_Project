@@ -1022,7 +1022,7 @@ void processCommand(String cmd) {
         simulated=chosen;
         clockMode=MODE_SIM;
         hasDisplayed=false;
-        Serial.printf("[SIMDATE] %04d-%02d-%02d %02d:%02d weekday=%d\\n",
+        Serial.printf("[SIMDATE] %04d-%02d-%02d %02d:%02d weekday=%d\n",
           dateKey/10000,(dateKey/100)%100,dateKey%100,
           minutes/60,minutes%60,simulated.tm_wday);
         return;
