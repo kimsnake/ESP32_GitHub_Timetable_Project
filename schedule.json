@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Seoul",
+  "weekly": {
+    "sun": [],
+    "mon": [],
+    "tue": [
+      {
+        "start": "15:30",
+        "end": "16:50",
+        "type": "SPP"
+      },
+      {
+        "start": "17:20",
+        "end": "18:40",
+        "type": "BQP"
+      }
+    ],
+    "wed": [],
+    "thu": [
+      {
+        "start": "15:30",
+        "end": "16:50",
+        "type": "BQP"
+      },
+      {
+        "start": "17:00",
+        "end": "17:50",
+        "type": "SPE"
+      }
+    ],
+    "fri": [
+      {
+        "start": "17:30",
+        "end": "18:50",
+        "type": "BQP"
+      }
+    ],
+    "sat": []
+  },
+  "overrides": {}
+}
