@@ -596,7 +596,7 @@ struct Lesson {
   int dateKey;   // 0 for weekly, YYYYMMDD for override
   int start;     // minutes since midnight
   int end;
-  char code[4];  // SPP/BQP/SPE
+  char code[4];  // SPP/BQP/SPE/TBD
 };
 Lesson lessons[MAX_LESSONS];
 int lessonCount = 0;
@@ -707,7 +707,7 @@ bool appendLesson(JsonVariantConst value, int weekday, int dateKey) {
   const char* type=value["type"].as<const char*>();
   int start,end;
   if (!parseClock(startStr,start) || !parseClock(endStr,end) || end<=start) return false;
-  if(!type || (strcmp(type,"SPP") && strcmp(type,"BQP") && strcmp(type,"SPE"))) return false;
+  if(!type || (strcmp(type,"SPP") && strcmp(type,"BQP") && strcmp(type,"SPE") && strcmp(type,"TBD"))) return false;
   if(lessonCount>=MAX_LESSONS) return false;
   // Refuse overlapping classes for the same weekday/date.
   for(int i=0;i<lessonCount;i++) {
@@ -772,6 +772,7 @@ const char* fullName(const char* code) {
   if(!strcmp(code,"SPP")) return "SPIKE Prime";
   if(!strcmp(code,"BQP")) return "BricQ Prime";
   if(!strcmp(code,"SPE")) return "SPIKE Essential";
+  if(!strcmp(code,"TBD")) return "Type pending";
   return "";
 }
 
@@ -982,7 +983,8 @@ void colorTest() {
 void printHelp() {
   Serial.println("\nSerial commands (115200, Newline):");
   Serial.println("  SIM 2 15:25      (Tuesday at 15:25)");
-  Serial.println("  SIM 4 16:55      (Thursday at 16:55)");
+  Serial.println("  SIM 4 16:55      (Thursday at 16:55; weekly)");
+  Serial.println("  SIMDATE 2026-12-04 13:55 (date override test)");
   Serial.println("  AUTO             (use NTP time)");
   Serial.println("  COLORS           (test LCD colors)");
   Serial.println("  STATUS           (download state + WiFi)");
@@ -999,6 +1001,36 @@ void processCommand(String cmd) {
     return;
   }
   if(cmd=="HELP") {printHelp();return;}
+  // Test a real calendar date (needed for date-specific overrides).
+  // Syntax: SIMDATE YYYY-MM-DD HH:MM
+  if(cmd.startsWith("SIMDATE ")) {
+    String dateText=cmd.substring(8,18);
+    String timeText=cmd.substring(19);
+    int dateKey=0, minutes=0;
+    if(cmd.length()==24 && cmd.charAt(18)==' ' &&
+       parseDateKey(dateText.c_str(),dateKey) &&
+       parseClock(timeText.c_str(),minutes)) {
+      tm chosen={};
+      chosen.tm_year=dateKey/10000-1900;
+      chosen.tm_mon=(dateKey/100)%100-1;
+      chosen.tm_mday=dateKey%100;
+      chosen.tm_hour=minutes/60;
+      chosen.tm_min=minutes%60;
+      chosen.tm_isdst=-1;
+      // mktime computes tm_wday/tm_yday in the KST timezone set by configTzTime.
+      if(mktime(&chosen)!=(time_t)-1) {
+        simulated=chosen;
+        clockMode=MODE_SIM;
+        hasDisplayed=false;
+        Serial.printf("[SIMDATE] %04d-%02d-%02d %02d:%02d weekday=%d\\n",
+          dateKey/10000,(dateKey/100)%100,dateKey%100,
+          minutes/60,minutes%60,simulated.tm_wday);
+        return;
+      }
+    }
+    Serial.println("[SIMDATE] Use YYYY-MM-DD HH:MM, valid calendar date.");
+    return;
+  }
   int w,h,m;
   if(sscanf(cmd.c_str(),"SIM %d %d:%d",&w,&h,&m)==3 &&
       w>=0 && w<=6 && h>=0 && h<=23 && m>=0 && m<=59) {
