@@ -3,7 +3,13 @@
   "timezone": "Asia/Seoul",
   "weekly": {
     "sun": [],
-    "mon": [],
+    "mon": [
+      {
+        "start": "17:00",
+        "end": "18:20",
+        "type": "SPE"
+      }
+    ],
     "tue": [
       {
         "start": "15:30",
