@@ -596,7 +596,7 @@ struct Lesson {
   int dateKey;   // 0 for weekly, YYYYMMDD for override
   int start;     // minutes since midnight
   int end;
-  char code[4];  // SPP/BQP/SPE/TBD
+  char code[4];  // SPP/BQP/SPE/TBD/EV3
 };
 Lesson lessons[MAX_LESSONS];
 int lessonCount = 0;
@@ -707,7 +707,7 @@ bool appendLesson(JsonVariantConst value, int weekday, int dateKey) {
   const char* type=value["type"].as<const char*>();
   int start,end;
   if (!parseClock(startStr,start) || !parseClock(endStr,end) || end<=start) return false;
-  if(!type || (strcmp(type,"SPP") && strcmp(type,"BQP") && strcmp(type,"SPE") && strcmp(type,"TBD"))) return false;
+  if(!type || (strcmp(type,"SPP") && strcmp(type,"BQP") && strcmp(type,"SPE") && strcmp(type,"TBD") && strcmp(type,"EV3"))) return false;
   if(lessonCount>=MAX_LESSONS) return false;
   // Refuse overlapping classes for the same weekday/date.
   for(int i=0;i<lessonCount;i++) {
@@ -772,6 +772,7 @@ const char* fullName(const char* code) {
   if(!strcmp(code,"SPP")) return "SPIKE Prime";
   if(!strcmp(code,"BQP")) return "BricQ Prime";
   if(!strcmp(code,"SPE")) return "SPIKE Essential";
+  if(!strcmp(code,"EV3")) return "MINDSTORMS EV3";
   if(!strcmp(code,"TBD")) return "Type pending";
   return "";
 }
@@ -985,6 +986,7 @@ void printHelp() {
   Serial.println("  SIM 2 15:25      (Tuesday at 15:25)");
   Serial.println("  SIM 4 16:55      (Thursday at 16:55; weekly)");
   Serial.println("  SIMDATE 2026-12-04 13:55 (date override test)");
+  Serial.println("  SIMDATE 2026-12-26 09:05 (Saturday EV3 test)");
   Serial.println("  AUTO             (use NTP time)");
   Serial.println("  COLORS           (test LCD colors)");
   Serial.println("  STATUS           (download state + WiFi)");
