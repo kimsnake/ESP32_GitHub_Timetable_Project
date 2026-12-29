@@ -596,7 +596,7 @@ struct Lesson {
   int dateKey;   // 0 for weekly, YYYYMMDD for override
   int start;     // minutes since midnight
   int end;
-  char code[4];  // SPP/BQP/SPE/TBD/EV3/FLL
+  char code[4];  // Three-character course code plus NUL
 };
 Lesson lessons[MAX_LESSONS];
 int lessonCount = 0;
@@ -700,6 +700,15 @@ bool parseDateKey(const char* date, int& key) {
   return true;
 }
 
+// Three uppercase ASCII letters, with EV3 as the existing numeric exception.
+bool isValidLessonType(const char* type) {
+  if (!type || strlen(type) != 3) return false;
+  if (strcmp(type, "EV3") == 0) return true;
+  for (int i = 0; i < 3; ++i)
+    if (type[i] < 'A' || type[i] > 'Z') return false;
+  return true;
+}
+
 bool appendLesson(JsonVariantConst value, int weekday, int dateKey) {
   if(!value.is<JsonObjectConst>()) return false;
   const char* startStr=value["start"].as<const char*>();
@@ -707,7 +716,7 @@ bool appendLesson(JsonVariantConst value, int weekday, int dateKey) {
   const char* type=value["type"].as<const char*>();
   int start,end;
   if (!parseClock(startStr,start) || !parseClock(endStr,end) || end<=start) return false;
-  if(!type || (strcmp(type,"SPP") && strcmp(type,"BQP") && strcmp(type,"SPE") && strcmp(type,"TBD") && strcmp(type,"EV3") && strcmp(type,"FLL"))) return false;
+  if (!isValidLessonType(type)) return false;
   if(lessonCount>=MAX_LESSONS) return false;
   // Refuse overlapping classes for the same weekday/date.
   for(int i=0;i<lessonCount;i++) {
@@ -768,16 +777,6 @@ bool isOverridden(int dateKey) {
   for(int i=0;i<overrideCount;i++) if(overrideDates[i]==dateKey) return true;
   return false;
 }
-const char* fullName(const char* code) {
-  if(!strcmp(code,"SPP")) return "SPIKE Prime";
-  if(!strcmp(code,"BQP")) return "BricQ Prime";
-  if(!strcmp(code,"SPE")) return "SPIKE Essential";
-  if(!strcmp(code,"EV3")) return "MINDSTORMS EV3";
-  if(!strcmp(code,"FLL")) return "FIRST LEGO League";
-  if(!strcmp(code,"TBD")) return "Type pending";
-  return "";
-}
-
 DisplayState resolveState(const tm& now) {
   const int date=(now.tm_year+1900)*10000+(now.tm_mon+1)*100+now.tm_mday;
   const bool overrideToday=isOverridden(date);
@@ -927,7 +926,6 @@ void renderSchedule(const tm& now) {
   drawKorean(TXT_course,171,10,fg);
   if(s.lesson) {
     centerAscii(s.lesson->code,240,73,&FreeSansBold24pt7b,fg);
-    centerSmall(fullName(s.lesson->code),240,99,fg,1);
   } else {
     centerAscii("---",240,73,&FreeSansBold24pt7b,fg);
     centerKorean(s.phase==DONE?TXT_finished:TXT_off,240,99,fg);
