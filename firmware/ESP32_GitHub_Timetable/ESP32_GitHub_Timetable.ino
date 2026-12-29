@@ -700,12 +700,13 @@ bool parseDateKey(const char* date, int& key) {
   return true;
 }
 
-// Three uppercase ASCII letters, with EV3 as the existing numeric exception.
+// Exactly three ASCII uppercase letters or digits.
 bool isValidLessonType(const char* type) {
   if (!type || strlen(type) != 3) return false;
-  if (strcmp(type, "EV3") == 0) return true;
-  for (int i = 0; i < 3; ++i)
-    if (type[i] < 'A' || type[i] > 'Z') return false;
+  for (int i = 0; i < 3; ++i) {
+    const char c = type[i];
+    if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))) return false;
+  }
   return true;
 }
 

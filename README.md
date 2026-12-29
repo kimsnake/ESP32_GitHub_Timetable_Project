@@ -32,7 +32,7 @@ The timetable is downloaded **once on startup**, after Wi-Fi connection and Kore
 
 ### Editing `schedule.json`
 
-The `weekly` object maps weekday keys `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, and `sat` to lessons with `start`, `end`, and `type` (exactly three uppercase ASCII letters such as `SPP`, `BQP`, `SPE`, `FLL`, `BQE`, or `TBD`; `EV3` is the numeric exception). The LCD displays only the three-character code, not the full course name. New three-letter codes do not require a firmware update. Times use 24-hour `HH:MM`. Days with no lessons have an empty array.
+The `weekly` object maps weekday keys `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, and `sat` to lessons with `start`, `end`, and `type` (exactly three characters, each an uppercase ASCII letter (`A`–`Z`) or a digit (`0`–`9`), such as `SPP`, `BQP`, `SPE`, `FLL`, `BQE`, `EV3`, `A12`, or `123`). The LCD displays only the three-character code, not the full course name. New three-character codes do not require a firmware update. Times use 24-hour `HH:MM`. Days with no lessons have an empty array.
 
 The optional-by-content, but structurally required, `overrides` object supports per-date replacements. Entries must list **all lessons for that date**, or `[]` for a day off:
 
