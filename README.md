@@ -57,6 +57,7 @@ Modify and commit `schedule.json` in GitHub, then **restart ESP32** to fetch the
 - `SIMDATE 2026-12-26 09:05` – test the Saturday SPP substitute class
 - `SIMDATE 2026-12-26 10:15` – test the end warning for the first SPP class
 - `SIMDATE 2027-01-07 12:55` – after the January FLL timetable is activated, check the FLL start warning
+- `TEST FLL` / `TEST EV3` / `TEST A12` – preview any valid three-character course code on the LCD. Displays a blue **TEST MODE** screen with a sample 00:40 timer. Works even if Wi-Fi, time sync, or schedule download has failed; it never changes `schedule.json` or the loaded lesson list. Input is normalized to uppercase; invalid codes are rejected. Use `AUTO` to exit preview.
 - `COLORS` – LCD color test
 - `AUTO` – return to actual Korean time
 - `HELP` – command list
