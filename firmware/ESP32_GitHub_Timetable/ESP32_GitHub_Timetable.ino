@@ -619,9 +619,10 @@ struct DisplayState {
   int remainingMinutes;
 };
 
-enum ClockMode { MODE_AUTO, MODE_SIM };
+enum ClockMode { MODE_AUTO, MODE_SIM, MODE_TEST };
 ClockMode clockMode = MODE_AUTO;
 tm simulated = {};
+char testCourseCode[4] = "";  // Three-character LCD preview only; never added to schedule.
 String serialLine;
 
 uint16_t themeBg(Phase phase) {
@@ -963,8 +964,33 @@ void renderSchedule(const tm& now) {
   tft.fillCircle(306,16,4,fg);
 }
 
+// A display-only preview that works even when Wi-Fi/NTP/JSON are unavailable.
+void renderCourseTest(const tm* now) {
+  const uint16_t fg=C_WHITE;
+  drawPanels(C_BLUE,fg);
+  if(now) {
+    drawKorean(*weekdayHeader(now->tm_wday),10,10,fg);
+    char buf[8]; snprintf(buf,sizeof(buf),"%02d:%02d",now->tm_hour,now->tm_min);
+    centerAscii(buf,80,74,&FreeSansBold24pt7b,fg);
+  } else {
+    centerSmall("CURRENT TIME",80,12,fg);
+    centerAscii("--:--",80,74,&FreeSansBold18pt7b,fg);
+  }
+  drawKorean(TXT_course,171,10,fg);
+  centerAscii(testCourseCode,240,73,&FreeSansBold24pt7b,fg);
+  centerSmall("TEST MODE",240,103,fg);
+  drawKorean(TXT_remain,10,132,fg);
+  centerAscii("00:40",80,194,&FreeSansBold18pt7b,fg);
+  centerSmall("SAMPLE",80,214,fg);
+  drawKorean(TXT_state,171,132,fg);
+  centerKorean(TXT_in_class,240,172,fg);
+  centerSmall("TEST ONLY",240,214,fg);
+  tft.fillCircle(306,16,4,fg);
+}
+
 void renderMaybe(const tm* now) {
-  if(!scheduleReady || WiFi.status()!=WL_CONNECTED || !timeReady)
+  if(clockMode==MODE_TEST) renderCourseTest(now);
+  else if(!scheduleReady || WiFi.status()!=WL_CONNECTED || !timeReady)
     renderMissing(now);
   else renderSchedule(*now);
   hasDisplayed=true;
@@ -987,7 +1013,9 @@ void printHelp() {
   Serial.println("  SIM 4 16:55      (Thursday at 16:55; weekly)");
   Serial.println("  SIMDATE 2026-12-04 13:55 (date override test)");
   Serial.println("  SIMDATE 2026-12-26 09:05 (Saturday substitute test)");
-  Serial.println("  AUTO             (use NTP time)");
+  Serial.println("  TEST FLL         (preview any 3-character course code)");
+  Serial.println("  TEST EV3         (preview EV3 without editing schedule.json)");
+  Serial.println("  AUTO             (exit test/simulation; use NTP time)");
   Serial.println("  COLORS           (test LCD colors)");
   Serial.println("  STATUS           (download state + WiFi)");
   Serial.println("No FETCH command; GitHub is read at boot only.\n");
@@ -1003,6 +1031,18 @@ void processCommand(String cmd) {
     return;
   }
   if(cmd=="HELP") {printHelp();return;}
+  if(cmd.startsWith("TEST ")) {
+    const String code=cmd.substring(5);
+    if(!isValidLessonType(code.c_str())) {
+      Serial.println("[TEST] Invalid code. Use exactly 3 ASCII letters A-Z or digits 0-9 (e.g. TEST FLL).");
+      return;
+    }
+    snprintf(testCourseCode,sizeof(testCourseCode),"%s",code.c_str());
+    clockMode=MODE_TEST;
+    hasDisplayed=false;
+    Serial.printf("[TEST] LCD preview: %s (sample timer, no schedule changes). AUTO to exit.\\n",testCourseCode);
+    return;
+  }
   // Test a real calendar date (needed for date-specific overrides).
   // Syntax: SIMDATE YYYY-MM-DD HH:MM
   if(cmd.startsWith("SIMDATE ")) {
