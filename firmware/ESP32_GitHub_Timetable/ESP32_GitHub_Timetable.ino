@@ -1040,7 +1040,7 @@ void processCommand(String cmd) {
     snprintf(testCourseCode,sizeof(testCourseCode),"%s",code.c_str());
     clockMode=MODE_TEST;
     hasDisplayed=false;
-    Serial.printf("[TEST] LCD preview: %s (sample timer, no schedule changes). AUTO to exit.\\n",testCourseCode);
+    Serial.printf("[TEST] LCD preview: %s (sample timer, no schedule changes). AUTO to exit.\n",testCourseCode);
     return;
   }
   // Test a real calendar date (needed for date-specific overrides).
